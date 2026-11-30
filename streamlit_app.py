@@ -3,6 +3,7 @@ import tempfile
 from pathlib import Path
 
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 from src.search import RAGSearch
 
@@ -19,9 +20,15 @@ st.markdown("""
 st.title("📄 Document AI")
 st.caption("Upload documents and ask questions grounded in their content.")
 
-GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", os.getenv("GROQ_API_KEY", ""))
+try:
+    GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", "")
+except StreamlitSecretNotFoundError:
+    # Streamlit raises when no secrets.toml exists, before dict.get can use
+    # its default. Local .env / environment configuration should still work.
+    GROQ_API_KEY = ""
+GROQ_API_KEY = GROQ_API_KEY or os.getenv("GROQ_API_KEY", "")
 if not GROQ_API_KEY:
-    st.warning("Add GROQ_API_KEY in Streamlit → Settings → Secrets before starting a chat.")
+    st.warning("Set GROQ_API_KEY in your environment, project .env file, or Streamlit secrets before starting a chat.")
 
 with st.sidebar:
     st.header("Documents")
