@@ -2,8 +2,13 @@ import os
 import tempfile
 from pathlib import Path
 
+from dotenv import load_dotenv
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
+
+# Resolve local configuration relative to this file, so launching Streamlit
+# from another working directory does not skip the project-root .env file.
+load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
 
 from src.search import RAGSearch
 
